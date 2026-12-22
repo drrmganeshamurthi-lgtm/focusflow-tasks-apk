@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FocusFlow Tasks</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b1120; color: #f8fafc; min-height: 100vh; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .banner { background: linear-gradient(135deg, #10b981, #059669); padding: 20px; border-radius: 20px; }
+    .banner h1 { font-size: 1.35rem; font-weight: 800; }
+    .banner p { font-size: 0.85rem; opacity: 0.9; margin-top: 4px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: #1e293b; border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.07); }
+    .stat .num { font-size: 1.5rem; font-weight: 800; color: #34d399; }
+    .stat .lbl { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+    .composer { display: flex; gap: 8px; }
+    input { flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; }
+    button { background: #10b981; color: #052e16; border: none; border-radius: 12px; padding: 0 16px; font-weight: 700; cursor: pointer; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #1e293b; padding: 12px 14px; border-radius: 14px; }
+    li.done .txt { text-decoration: line-through; color: #64748b; }
+    .txt { flex: 1; font-size: 0.92rem; cursor: pointer; }
+    .rm { background: rgba(244,63,94,0.15); color: #fb7185; padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>FocusFlow</h1>
+    <p>Daily wins &amp; habits — saved offline on your Android device.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num" id="doneCount">0</div><div class="lbl">Completed</div></div>
+    <div class="stat"><div class="num" id="leftCount">0</div><div class="lbl">Remaining</div></div>
+  </div>
+  <div class="composer">
+    <input id="inp" placeholder="Add a daily goal..." />
+    <button id="add">Add</button>
+  </div>
+  <ul id="list"></ul>
+  <script>
+    const K = 'focusflow_items_v1';
+    let items = JSON.parse(localStorage.getItem(K) || '[{"t":"Build my first Android APK","d":true},{"t":"Install APK on my phone","d":false},{"t":"Share app with friends","d":false}]');
+    const list = document.getElementById('list');
+    const inp = document.getElementById('inp');
+    function draw() {
+      localStorage.setItem(K, JSON.stringify(items));
+      const done = items.filter(x => x.d).length;
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('leftCount').textContent = items.length - done;
+      list.innerHTML = items.map((x, i) => '<li class="' + (x.d ? 'done' : '') + '"><span class="txt" onclick="tog(' + i + ')">' + (x.d ? '✓ ' : '○ ') + x.t.replace(/</g,'&lt;') + '</span><button class="rm" onclick="del(' + i + ')">Del</button></li>').join('');
+    }
+    window.tog = i => { items[i].d = !items[i].d; if (navigator.vibrate) navigator.vibrate(15); draw(); };
+    window.del = i => { items.splice(i, 1); draw(); };
+    document.getElementById('add').onclick = () => { const v = inp.value.trim(); if (!v) return; items.unshift({ t: v, d: false }); inp.value = ''; draw(); };
+    draw();
+  </script>
+</body>
+</html>
