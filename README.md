@@ -4,7 +4,7 @@ Generated with **APK Builder Studio** (No-Code Android APK Pipeline).
 
 - **Package ID:** `com.apkstudio.focusflow`
 - **Version:** `1.0.0` (code `1`)
-- **App Mode:** `html`
+- **App Mode:** `native`
 - **Default Build Variant:** `debug`
 
 ## Automatic APK Builds (GitHub Actions)
